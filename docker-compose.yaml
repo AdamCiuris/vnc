@@ -1,0 +1,20 @@
+services:
+  desktop:
+    build: .
+    container_name: vnc-desktop
+    environment:
+      - VNC_PASSWORD=${VNC_PASSWORD}
+    # ports:
+    #   - "6080:6080"
+    #   - "5901:5901"
+    restart: unless-stopped
+
+  cloudflared-vnc:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared-vnc
+    restart: unless-stopped
+    depends_on:
+      - desktop
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CF_TOKEN}
